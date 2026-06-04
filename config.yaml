@@ -1,0 +1,41 @@
+# configs/config.yaml
+
+data:
+  raw_dir: data/raw
+  processed_dir: data/processed
+  fpds_feed_url: "[fpds.gov](https://www.fpds.gov/ezsearch/FEEDS/ATOM)"
+  sam_base_url: "[api.sam.gov](https://api.sam.gov/opportunities/v2/search)"
+  # Date range for historical training data
+  start_date: "2020-01-01"
+  end_date: "2025-12-31"
+  # Max records per FPDS page
+  fpds_page_size: 10
+
+features:
+  # Numeric columns to impute with median
+  numeric_impute_strategy: median
+  # Categorical columns to one-hot encode
+  categorical_max_cardinality: 50
+  # Rolling window (days) for vendor win-rate calculation
+  win_rate_window_days: 730
+
+model:
+  target_col: award_won
+  test_size: 0.2
+  cv_folds: 5
+  random_state: 42
+  primary: xgboost           # xgboost | lightgbm | logistic
+  hyperparameter_trials: 50  # Optuna trials
+  # Class imbalance — set_pos_scale_weight auto-computed if null
+  scale_pos_weight: null
+  model_output_path: models/award_predictor.json
+  shap_output_path: models/shap_explainer.pkl
+
+api:
+  host: "0.0.0.0"
+  port: 8000
+  log_level: info
+
+logging:
+  level: INFO
+  format: "{time:YYYY-MM-DD HH:mm:ss} | {level} | {message}"
